@@ -6,29 +6,37 @@
   <title>체크리스트 선생님 모드</title>
 
   <!-- =============================================================
-       ⚙️ [환경 설정 CONFIG] - 실사용 이식 및 타 학원 확장 시 이 영역만 수정
+       ⚙️ [환경 설정 CONFIG] - 캠퍼스 추가·삭제 및 타 학원 확장 시 이 영역만 수정
        ============================================================= -->
   <script>
     const CONFIG = {
       // 1차 통합 인증 서버 (성적표 백엔드 exec 주소 — 포털과 동일)
       AUTH_SERVER_URL: "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
 
-      // 캠퍼스별 체크리스트 백엔드 exec 주소 (현재: 테스트용 / 실전 이식 시 실전 주소로 교체)
-      CAMPUS_URLS: {
-        "yeongtong": "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec",
-        "dongtan": "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec",
-        "yeongchun": "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec"
-      },
+      // ★ 캠퍼스 목록 (캠퍼스 추가·삭제·타 학원 이식 시 여기만 수정하면 드롭다운·연동 자동 반영)
+      //   - id는 백엔드 CONFIG.SYNC_TARGETS의 캠퍼스 키와 동일하게 맞추세요.
+      CAMPUSES: [
+        { id: "yeongtong", name: "SG영통청운학원",       url: "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec" },
+        { id: "dongtan",   name: "SG동탄청운학원",       url: "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec" },
+        { id: "yeongchun", name: "SG동탄청운학원-영천점", url: "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec" }
+      ],
 
       // 세션 저장소 키 (포털/관리자/성적표와 공통 규격 유지)
       SESSION_TOKEN_KEY: "sg_common_auth_token",
       ADMIN_TOKEN_KEY_PREFIX: "sg_admin_token_",
       ADMIN_PAGE_PATH: "Admin.html",
-      LOGO_URL: "https://i.imgur.com/PQRrCSI.png"
+      LOGO_URL: "https://i.imgur.com/PQRrCSI.png",
+      FAVICON_URL: "https://i.imgur.com/tFbBVcO.png"
     };
   </script>
 
-  <link rel="icon" href="https://i.imgur.com/tFbBVcO.png">
+  <!-- 탭 아이콘 (파비콘 - CONFIG.FAVICON_URL 자동 반영) -->
+  <link id="faviconLink" rel="icon" href="">
+  <script>
+    if (CONFIG.FAVICON_URL) {
+      document.getElementById("faviconLink").href = CONFIG.FAVICON_URL;
+    }
+  </script>
 
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <style>
@@ -387,7 +395,7 @@
   <!-- 🔐 1차 공통 비밀번호 인증 오버레이 -->
   <div id="commonAuthModal" class="auth-lock-overlay">
     <div class="auth-box">
-      <img id="authLogoImg" class="auth-logo" src="https://i.imgur.com/PQRrCSI.png" alt="로고">
+      <img id="authLogoImg" class="auth-logo" src="" alt="로고">
       <h2 id="commonAuthTitle" class="auth-title">체크리스트 접속 로그인</h2>
       <p id="commonAuthDesc" class="auth-desc">사용자 암호를 입력해 주세요.</p>
       <input type="password" id="commonAuthInput" class="auth-input" placeholder="사용자 암호 입력" autocomplete="off">
@@ -456,9 +464,6 @@
         <label>캠퍼스</label>
         <select id="campusSelect" onmousedown="this.dataset.prev = this.value;" onchange="handleCampusChange(this)" required>
           <option value="" disabled selected hidden>캠퍼스 선택</option>
-          <option value="yeongtong">SG영통청운학원</option>
-          <option value="dongtan">SG동탄청운학원</option>
-          <option value="yeongchun">SG동탄청운학원-영천점</option>
         </select>
       </div>
 
@@ -564,7 +569,23 @@
     window.loadedState = null;
     window.autoLoadParams = null; 
 
-    const CAMPUS_URLS = CONFIG.CAMPUS_URLS;
+    const CAMPUS_URLS = (CONFIG.CAMPUSES || []).reduce((acc, c) => {
+      if (c && c.id && c.url) acc[c.id] = c.url;
+      return acc;
+    }, {});
+
+    function populateCampusOptions() {
+      const sel = document.getElementById("campusSelect");
+      if (!sel) return;
+      sel.innerHTML = '<option value="" disabled selected hidden>캠퍼스 선택</option>';
+      (CONFIG.CAMPUSES || []).forEach(c => {
+        if (!c || !c.id) return;
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.name || c.id;
+        sel.appendChild(opt);
+      });
+    }
 
     // =========================================================================
     // 🔐 [보안 / 1차 인증 세션 모듈 시작] (기존 업무 로직과 완전 분리)
@@ -818,7 +839,7 @@
       isAppBootstrapped = true;
       const urlParams = new URLSearchParams(window.location.search);
       const campus = urlParams.get('campus');
-      if (campus) {
+      if (campus && CAMPUS_URLS[campus]) {
          const tParam = urlParams.get('teacher');
          const cParam = urlParams.get('class');
          const dParam = urlParams.get('date');
@@ -834,8 +855,20 @@
     }
 
     window.onload = async function() {
+      populateCampusOptions();
+      if (CONFIG.FAVICON_URL) {
+        const favEl = document.getElementById("faviconLink");
+        if (favEl) favEl.href = CONFIG.FAVICON_URL;
+      }
       const authLogo = document.getElementById("authLogoImg");
-      if (authLogo && CONFIG.LOGO_URL) authLogo.src = CONFIG.LOGO_URL;
+      if (authLogo) {
+        if (CONFIG.LOGO_URL) {
+          authLogo.src = CONFIG.LOGO_URL;
+          authLogo.style.display = "";
+        } else {
+          authLogo.style.display = "none";
+        }
+      }
 
       extractHashAuthToken();
       const existingToken = getAuthToken();
