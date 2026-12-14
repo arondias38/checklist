@@ -10,20 +10,21 @@
        ============================================================= -->
   <script>
     const CONFIG = {
-      ACADEMY_NAME: "SG청운학원",
+      // 1차 통합 인증 서버 (성적표 백엔드 exec 주소 — 포털과 동일)
       AUTH_SERVER_URL: "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
+
+      // 캠퍼스별 체크리스트 백엔드 exec 주소 (현재: 테스트용 / 실전 이식 시 실전 주소로 교체)
+      CAMPUS_URLS: {
+        "yeongtong": "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec",
+        "dongtan": "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec",
+        "yeongchun": "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec"
+      },
+
+      // 세션 저장소 키 (포털/관리자/성적표와 공통 규격 유지)
       SESSION_TOKEN_KEY: "sg_common_auth_token",
-      ADMIN_TOKEN_PREFIX: "sg_admin_token_",
-      MASTER_TOKEN_KEY: "sg_master_auth_token",
-      ADMIN_ROLE_KEY: "sg_admin_role",
-      ADMIN_PAGE_URL: "Admin.html",
-      TEACHER_PAGE_URL: "index.html",
-      LOGO_URL: "https://i.imgur.com/PQRrCSI.png",
-      CAMPUSES: [
-        { key: "yeongtong",  name: "SG영통청운학원",       url: "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec" },
-        { key: "dongtan",    name: "SG동탄청운학원",       url: "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec" },
-        { key: "yeongcheon", name: "SG동탄청운학원(영천)", url: "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec" }
-      ]
+      ADMIN_TOKEN_KEY_PREFIX: "sg_admin_token_",
+      ADMIN_PAGE_PATH: "Admin.html",
+      LOGO_URL: "https://i.imgur.com/PQRrCSI.png"
     };
   </script>
 
@@ -34,40 +35,43 @@
     @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
     body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; margin: 0; padding: 0; background-color: #f4f6f9; color: #333; position: relative; }
     
-    .spinner-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.7); z-index: 100020; justify-content: center; align-items: center; flex-direction: column; }
+    .spinner-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.7); z-index: 10020; justify-content: center; align-items: center; flex-direction: column; }
     .spinner { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #1366ce; border-radius: 50%; animation: spin 1s linear infinite; }
     .spinner-text { margin-top: 15px; font-weight: bold; color: #1366ce; font-size: 15px; text-align: center; line-height: 1.5; }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-    /* 🔐 1차 공통 비밀번호 보안 인증 오버레이 */
+    /* 🔐 1차 공통 비밀번호 인증 오버레이 (초기 진입 및 세션 만료 재인증 겸용) */
     .auth-lock-overlay {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(244, 246, 249, 0.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      z-index: 100010; justify-content: center; align-items: center;
+      background: rgba(244, 246, 249, 0.96);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      z-index: 10010; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;
+    }
+    .auth-lock-overlay.reauth-mode {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     }
     .auth-box {
-      background: #ffffff; width: 380px; max-width: 92vw; border-radius: 16px;
-      padding: 34px 28px 28px 28px; text-align: center; box-sizing: border-box;
-      box-shadow: 0 12px 35px rgba(19, 102, 206, 0.14); border: 1px solid #e2e8f0;
+      background: #ffffff; width: 370px; max-width: 92vw; border-radius: 16px;
+      padding: 32px 26px 26px 26px; text-align: center;
+      box-shadow: 0 12px 32px rgba(19, 102, 206, 0.16); box-sizing: border-box;
     }
     .auth-logo { height: 26px; margin-bottom: 14px; }
     .auth-title { font-size: 19px; font-weight: 900; color: #1366ce; margin: 0 0 8px 0; }
-    .auth-desc { font-size: 13px; color: #64748b; line-height: 1.5; margin: 0 0 20px 0; word-break: keep-all; }
+    .auth-desc { font-size: 13px; color: #555; line-height: 1.55; margin: 0 0 18px 0; word-break: keep-all; }
     .auth-input {
-      width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px;
-      font-size: 16px; font-weight: bold; text-align: center; letter-spacing: 3px; outline: none;
-      margin-bottom: 10px; box-sizing: border-box; font-family: 'Pretendard', sans-serif;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%; padding: 11px 14px; border: 1.5px solid #ced4da; border-radius: 8px;
+      font-size: 16px; font-weight: 700; text-align: center; letter-spacing: 3px;
+      outline: none; font-family: 'Pretendard', sans-serif; box-sizing: border-box; margin-bottom: 10px;
     }
     .auth-input:focus { border-color: #1366ce; box-shadow: 0 0 0 3px rgba(19, 102, 206, 0.18); }
-    .auth-error-msg { min-height: 18px; font-size: 12px; color: #dc3545; font-weight: 600; margin-bottom: 12px; }
+    .auth-error-msg { min-height: 18px; font-size: 12.5px; color: #dc3545; font-weight: 600; margin-bottom: 14px; word-break: keep-all; }
     .auth-submit-btn {
-      width: 100%; padding: 12px; border: none; border-radius: 50px;
-      background: linear-gradient(180deg, #1366ce 0%, #3a82e0 100%); color: #fff;
-      font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.2s;
-      font-family: 'Pretendard', sans-serif; box-shadow: 0 4px 12px rgba(19, 102, 206, 0.25);
+      width: 100%; padding: 11px; border: none; border-radius: 50px;
+      background-color: #1366ce; color: #ffffff; font-size: 14.5px; font-weight: 800;
+      cursor: pointer; font-family: 'Pretendard', sans-serif; transition: 0.2s;
     }
-    .auth-submit-btn:hover { opacity: 0.92; }
+    .auth-submit-btn:hover { background-color: #0f52a8; }
 
     .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; justify-content: center; align-items: center; }
     .modal-box { background: white; width: 340px; border-radius: 12px; padding: 25px 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
@@ -81,7 +85,7 @@
     .btn-no { background-color: #f1f3f5; color: #495057; } .btn-no:hover { background-color: #e2e6ea; }
     .btn-yes, .btn-ok { background-color: #1366ce; color: white; } .btn-yes:hover, .btn-ok:hover { background-color: #0f52a8; }
 
-    #customModalOverlay { z-index: 100015 !important; }
+    #customModalOverlay { z-index: 10006 !important; }
 
     .history-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 10001; justify-content: center; align-items: center; }
     .history-box { background: white; width: 90%; max-width: 800px; max-height: 80vh; border-radius: 8px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: flex; flex-direction: column; }
@@ -209,6 +213,7 @@
     .db-title { font-weight: bold; color: #ffffff; background: #1366ce; padding: 3px 12px; border-radius: 4px; min-width: 60px; text-align: center; }
     .db-value { font-weight: 800; color: #111; word-break: break-all; white-space: pre-wrap; }
 
+    /* 🟢 초기 여백을 꽉 채우기 위한 calc 함수 적용 */
     .main-container { display: flex; gap: 20px; min-height: calc(100vh - 180px); align-items: flex-start; }
     
     .left-panel { flex: 0 0 calc(70% - 10px); max-width: calc(70% - 10px); display: flex; flex-direction: column; background-color: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); box-sizing: border-box; min-height: calc(100vh - 180px); }
@@ -279,12 +284,14 @@
     .subject-box { margin-bottom: 12px; background-color: #fdfdfd; padding: 12px; border: 1px solid #e9ecef; border-radius: 6px; }
     .subject-label { font-size: 14px; font-weight: bold; color: #1366ce; margin-bottom: 6px; display: block; }
     
+    /* 🟢 폰트 및 높이 축소/확장 조율 (14px, 77px) */
     .subject-input { width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box; resize: vertical; height: 77px; font-family: 'Pretendard', sans-serif; font-size: 14px; font-weight: normal; color: #333; }
     .subject-input::placeholder { color: #b0b0b0; font-weight: normal; font-size: 14px; }
 
     .copy-panel-title { text-align: center; font-weight: 800; font-size: 16px; color: #1366ce; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #e6f0ff; letter-spacing: 0.5px; }
     .note-container { margin-bottom: 8px; font-size: 14px; color: #333; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
     
+    /* 🟢 폰트 14px 조율 유지 */
     textarea#customNote { width: 100%; height: 75px; margin-bottom: 12px; font-family: 'Pretendard', sans-serif; font-size: 14px; padding: 6px; border: 1px solid #bbb; border-radius: 4px; resize: vertical; outline: none; box-sizing: border-box;}
     textarea#customNote::placeholder { color: #b0b0b0; font-weight: normal; font-size: 14px; }
     
@@ -292,9 +299,11 @@
     
     .preview-area { flex: 1; padding-right: 5px; }
     
+    /* 🟢 폰트 14px 조율 유지 */
     .card { border: 1px solid #ccc; border-radius: 4px; padding: 8px 12px 6px 12px; margin-bottom: 8px; background-color: #f9f9f9; box-shadow: 0 1px 2px rgba(0,0,0,0.05); line-height: 1.4; white-space: pre-wrap; word-break: break-all; transition: background-color 0.3s ease; text-align: left; font-size: 14px; }
     .card-header-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid #eaeaea; }
     
+    /* 🟢 폰트 15px 조율 유지 */
     .card-header { font-size: 15px; font-weight: 800; color: #1366ce; margin: 0; }
     .copy-btn, .copy-all-btn { font-size: 13px; padding: 4px 10px; cursor: pointer; background-color: white; color: #1366ce; border: 1px solid #1366ce; border-radius: 50px; margin: 0; font-weight: bold; }
 
@@ -348,26 +357,16 @@
 
     @media screen and (max-width: 1024px) {
       .main-container { flex-direction: column; height: auto; min-height: auto; }
+      /* 🟢 flex 속성을 해제하고 명시적으로 width를 100%로 주어 너비 쪼그라듦 방지 */
       .left-panel, .right-panel { flex: none !important; width: 100%; max-width: 100%; min-height: auto !important; }
       .right-panel { border-left: none; border-top: 4px solid #1366ce; margin-top: 10px; position: static; max-height: none; }
       .table-fixed-wrapper { max-height: none; }
+      /* 🟢 모바일 화면 크기에 맞게 점선 빈 박스의 높이를 아담하게 조율 */
       .empty-state { min-height: 150px !important; }
     }
   </style>
 </head>
 <body>
-
-  <!-- 🔐 1차 공통 비밀번호 인증 모달 (직접 URL 접속 차단) -->
-  <div id="commonAuthModal" class="auth-lock-overlay">
-    <div class="auth-box">
-      <img id="authLogoImg" class="auth-logo" src="https://i.imgur.com/PQRrCSI.png" alt="SG청운학원">
-      <h3 class="auth-title">시스템 접속 인증</h3>
-      <p class="auth-desc">전 캠퍼스 공통 접속 암호를 입력해 주세요.<br>(보안을 위해 브라우저 종료 시 재인증이 필요합니다)</p>
-      <input type="password" id="commonAuthInput" class="auth-input" placeholder="접속 암호 입력" autocomplete="off">
-      <div id="commonAuthError" class="auth-error-msg"></div>
-      <button type="button" class="auth-submit-btn" onclick="submitCommonAuth()">접속하기</button>
-    </div>
-  </div>
 
   <button class="floating-top-btn" id="scrollTopBtn" onclick="window.scrollTo(0, 0);" title="맨 위로 이동">
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -378,6 +377,18 @@
   </button>
 
   <div class="spinner-overlay" id="globalSpinner"><div class="spinner"></div><div class="spinner-text" id="spinnerText">데이터를 불러오는 중입니다.</div></div>
+
+  <!-- 🔐 1차 공통 비밀번호 인증 오버레이 -->
+  <div id="commonAuthModal" class="auth-lock-overlay">
+    <div class="auth-box">
+      <img id="authLogoImg" class="auth-logo" src="https://i.imgur.com/PQRrCSI.png" alt="로고">
+      <h2 id="commonAuthTitle" class="auth-title">체크리스트 접속 로그인</h2>
+      <p id="commonAuthDesc" class="auth-desc">전 캠퍼스 공통 접속 암호를 입력해 주세요.</p>
+      <input type="password" id="commonAuthInput" class="auth-input" placeholder="접속 암호 입력" autocomplete="off">
+      <div id="commonAuthError" class="auth-error-msg"></div>
+      <button type="button" class="auth-submit-btn" onclick="submitCommonAuth()">접속하기</button>
+    </div>
+  </div>
   
   <div class="modal-overlay" id="customModalOverlay">
     <div class="modal-box">
@@ -431,7 +442,7 @@
     <a id="adminLink" href="#" oncontextmenu="return false;" style="color:#a0bfdc; text-decoration:none; font-size:12px; font-weight:normal; user-select:none; -webkit-user-select:none; cursor:pointer;" onclick="if(checkLockdown(event)) return false; promptAdminCode(event);">⚙️ 관리자</a>
   </div>
 
-  <div style="position: absolute; right: 25px; margin-top: 6px; font-size: 11px; color: #adb5bd; font-family: 'Pretendard', sans-serif; letter-spacing: 0.5px; z-index: 10;">v.26.12.12-01</div>
+  <div style="position: absolute; right: 25px; margin-top: 6px; font-size: 11px; color: #adb5bd; font-family: 'Pretendard', sans-serif; letter-spacing: 0.5px; z-index: 10;">v.26.07.21-01</div>
 
   <div class="app-body">
     <div class="header-bar">
@@ -439,6 +450,9 @@
         <label>캠퍼스</label>
         <select id="campusSelect" onmousedown="this.dataset.prev = this.value;" onchange="handleCampusChange(this)" required>
           <option value="" disabled selected hidden>캠퍼스 선택</option>
+          <option value="yeongtong">SG영통청운학원</option>
+          <option value="dongtan">SG동탄청운학원</option>
+          <option value="yeongchun">SG동탄청운학원-영천점</option>
         </select>
       </div>
 
@@ -539,17 +553,18 @@
       </div>
     </div>
   </div>
+
   <script>
     window.loadedState = null;
-    window.autoLoadParams = null;
-    let pendingInitCampus = "";
+    window.autoLoadParams = null; 
 
-    const CAMPUS_URLS = {};
-    CONFIG.CAMPUSES.forEach(c => { CAMPUS_URLS[c.key] = c.url; });
+    const CAMPUS_URLS = CONFIG.CAMPUS_URLS;
 
-    // =============================================================
-    // 🔐 [1차 공통 비밀번호 인증 및 세션 관리 모듈]
-    // =============================================================
+    // =========================================================================
+    // 🔐 [보안 / 1차 인증 세션 모듈 시작] (기존 업무 로직과 완전 분리)
+    // =========================================================================
+    let isAppBootstrapped = false;
+
     function getAuthToken() {
       return sessionStorage.getItem(CONFIG.SESSION_TOKEN_KEY) || "";
     }
@@ -558,11 +573,8 @@
       if (token) sessionStorage.setItem(CONFIG.SESSION_TOKEN_KEY, token);
     }
 
-    function clearAllAuthTokens() {
+    function clearAuthToken() {
       sessionStorage.removeItem(CONFIG.SESSION_TOKEN_KEY);
-      sessionStorage.removeItem(CONFIG.MASTER_TOKEN_KEY);
-      sessionStorage.removeItem(CONFIG.ADMIN_ROLE_KEY);
-      CONFIG.CAMPUSES.forEach(c => sessionStorage.removeItem(CONFIG.ADMIN_TOKEN_PREFIX + c.key));
     }
 
     function extractHashAuthToken() {
@@ -580,29 +592,50 @@
       return "";
     }
 
-    function showCommonAuthModal(errorMsg = "") {
-      const modal = document.getElementById('commonAuthModal');
-      const errEl = document.getElementById('commonAuthError');
-      const inputEl = document.getElementById('commonAuthInput');
-      if (errEl) errEl.textContent = errorMsg || "";
-      if (inputEl) inputEl.value = "";
-      if (modal) modal.style.display = 'flex';
-      setTimeout(() => { if (inputEl) inputEl.focus(); }, 100);
+    function showCommonAuthModal(errorMsg = "", isReauth = false) {
+      const overlay = document.getElementById("commonAuthModal");
+      const titleEl = document.getElementById("commonAuthTitle");
+      const descEl = document.getElementById("commonAuthDesc");
+      const errEl = document.getElementById("commonAuthError");
+      const inputEl = document.getElementById("commonAuthInput");
+
+      if (isReauth) {
+        overlay.classList.add("reauth-mode");
+        titleEl.textContent = "비밀번호 재인증 필요";
+        descEl.innerHTML = "접속 비밀번호가 변경되었거나 세션이 만료되었습니다.<br><b>새 비밀번호를 입력하면 작성 중인 화면을 유지한 채</b> 계속 진행할 수 있습니다.";
+      } else {
+        overlay.classList.remove("reauth-mode");
+        titleEl.textContent = "체크리스트 접속 로그인";
+        descEl.innerHTML = "전 캠퍼스 공통 접속 암호를 입력해 주세요.";
+      }
+
+      errEl.textContent = errorMsg || "";
+      inputEl.value = "";
+      overlay.style.display = "flex";
+      setTimeout(() => inputEl.focus(), 100);
     }
 
     function hideCommonAuthModal() {
-      const modal = document.getElementById('commonAuthModal');
-      if (modal) modal.style.display = 'none';
+      const overlay = document.getElementById("commonAuthModal");
+      overlay.style.display = "none";
+      overlay.classList.remove("reauth-mode");
+    }
+
+    function handleAuthExpired(errorMsg) {
+      showLoading(false);
+      clearAuthToken();
+      // 이미 화면을 사용 중이었다면 작성 중인 내용을 보존한 채 재인증 오버레이만 덮어씌움
+      showCommonAuthModal(errorMsg || "", isAppBootstrapped);
     }
 
     async function verifyExistingSessionToken(token) {
       try {
         const response = await fetch(CONFIG.AUTH_SERVER_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'verifySessionToken', authToken: token })
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "verifySessionToken", authToken: token })
         });
-        if (!response.ok) return { ok: false, message: "서버 응답 상태 이상" };
+        if (!response.ok) return { ok: false, message: "인증 서버 응답이 원활하지 않습니다." };
         const text = await response.text();
         const res = JSON.parse(text);
         if (res && res.success) return { ok: true };
@@ -613,22 +646,23 @@
     }
 
     async function submitCommonAuth() {
-      const inputEl = document.getElementById('commonAuthInput');
-      const errEl = document.getElementById('commonAuthError');
+      const inputEl = document.getElementById("commonAuthInput");
+      const errEl = document.getElementById("commonAuthError");
       const pw = (inputEl ? inputEl.value : "").trim();
+
       if (!pw) {
-        if (errEl) errEl.textContent = "접속 암호를 입력해 주세요.";
-        if (inputEl) inputEl.focus();
+        errEl.textContent = "접속 암호를 입력해 주세요.";
+        inputEl.focus();
         return;
       }
 
-      if (errEl) errEl.textContent = "";
+      errEl.textContent = "";
       showLoading(true, "접속 암호 확인 중...");
       try {
         const response = await fetch(CONFIG.AUTH_SERVER_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'verifyCommonPassword', password: pw })
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "verifyCommonPassword", password: pw })
         });
         const text = await response.text();
         let res;
@@ -638,51 +672,45 @@
         if (res.success && res.data && res.data.token) {
           setAuthToken(res.data.token);
           hideCommonAuthModal();
-          proceedAfterCommonAuth();
+          if (!isAppBootstrapped) {
+            bootstrapChecklistApp();
+          }
         } else {
-          if (errEl) errEl.textContent = res.error || "접속 암호가 일치하지 않습니다.";
-          if (inputEl) { inputEl.value = ""; inputEl.focus(); }
+          errEl.textContent = res.error || "접속 암호가 일치하지 않습니다.";
+          inputEl.value = "";
+          inputEl.focus();
         }
       } catch (err) {
         showLoading(false);
-        if (errEl) errEl.textContent = "통신 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+        errEl.textContent = "통신 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
       }
     }
-
-    function proceedAfterCommonAuth() {
-      if (pendingInitCampus && CAMPUS_URLS[pendingInitCampus]) {
-        const targetCampus = pendingInitCampus;
-        pendingInitCampus = "";
-        document.getElementById("campusSelect").value = targetCampus;
-        document.getElementById("campusSelect").dataset.prev = targetCampus;
-        onCampusChange();
-      }
-    }
+    // =========================================================================
+    // 🔐 [보안 / 1차 인증 세션 모듈 끝]
+    // =========================================================================
 
     function createGoogleScriptMock() {
         return {
             withSuccessHandler: function(successCb) { this.successCb = successCb; return this; },
             withFailureHandler: function(failureCb) { this.failureCb = failureCb; return this; },
             getInitialData: function() { this._fetch('getInitialData'); },
-            verifyAdminCode: function(code) { this._fetch('verifyAdminCode', {code}); },
             getClassesForTeacher: function(teacherName) { this._fetch('getClassesForTeacher', {teacherName}); },
             loadAttendanceWorkflow: function(teacherName, className, dateStr) { this._fetch('loadAttendanceWorkflow', {teacherName, className, dateStr}); },
             commitAttendanceToDatabase: function(payload) { this._fetch('commitAttendanceToDatabase', {payload}); },
             getStudentHistory: function(teacherName, className, studentName, dateStr) { this._fetch('getStudentHistory', {teacherName, className, studentName, dateStr}); },
             getTeacherMatrixHistory: function(payload) { this._fetch('getTeacherMatrixHistory', payload); },
+            verifyAdminCode: function(code) { this._fetch('verifyAdminCode', {code}); },
             
             _fetch: async function(action, payload = {}) {
-                const authToken = getAuthToken();
-                if (!authToken) {
-                    showLoading(false);
-                    showCommonAuthModal("접속 인증이 필요합니다.");
-                    return;
-                }
-
                 const campus = document.getElementById("campusSelect").value;
-                if (!campus || !CAMPUS_URLS[campus]) {
+                if (!campus) {
                     if (this.failureCb) this.failureCb(new Error("캠퍼스를 먼저 선택해 주세요."));
                     else showCustomAlert("캠퍼스를 먼저 선택해 주세요.");
+                    return;
+                }
+                const authToken = getAuthToken();
+                if (!authToken) {
+                    handleAuthExpired("세션이 만료되었습니다. 다시 로그인해 주세요.");
                     return;
                 }
                 const url = CAMPUS_URLS[campus];
@@ -703,15 +731,10 @@
                         throw new Error("JSON_PARSE_ERROR");
                     }
 
-                    if (result.authError) {
-                        clearAllAuthTokens();
-                        showLoading(false);
-                        showCommonAuthModal(result.error || "세션이 만료되었거나 접속 암호가 변경되었습니다. 다시 로그인해 주세요.");
-                        return;
-                    }
-
                     if (result.success) {
                         if (this.successCb) this.successCb(result.data);
+                    } else if (result.errorCode === "AUTH_EXPIRED") {
+                        handleAuthExpired(result.error);
                     } else {
                         if (this.failureCb) this.failureCb(new Error(result.error));
                         else showCustomAlert("· Error: 서버 오류가 발생했습니다.<br>(" + result.error.replace(/^Error:\s*/, '').trim() + ")");
@@ -737,7 +760,7 @@
 
     let isDirty = false;
     let classMetaSchedule = {}; let studentList = []; let currentSubject = ""; let isDeleteMode = false;
-    let globalAcademyName = ""; let globalHasAdminCode = false;
+    let globalAcademyName = ""; let globalHasAdminCode = false; 
 
     window.addEventListener('beforeunload', function (e) {
       if (isDirty) { e.preventDefault(); e.returnValue = ''; }
@@ -785,46 +808,34 @@
       return false;
     }
 
-    function populateCampusOptions() {
-      const select = document.getElementById("campusSelect");
-      select.innerHTML = '<option value="" disabled selected hidden>캠퍼스 선택</option>';
-      CONFIG.CAMPUSES.forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c.key;
-        opt.textContent = c.name;
-        select.appendChild(opt);
-      });
-    }
-
-    window.onload = async function() {
-      const logoImg = document.getElementById("authLogoImg");
-      if (logoImg && CONFIG.LOGO_URL) {
-        logoImg.src = CONFIG.LOGO_URL;
-        logoImg.alt = CONFIG.ACADEMY_NAME;
-      }
-
-      populateCampusOptions();
-
+    function bootstrapChecklistApp() {
+      isAppBootstrapped = true;
       const urlParams = new URLSearchParams(window.location.search);
       const campus = urlParams.get('campus');
-      if (campus && CAMPUS_URLS[campus]) {
-         pendingInitCampus = campus;
+      if (campus) {
          const tParam = urlParams.get('teacher');
          const cParam = urlParams.get('class');
          const dParam = urlParams.get('date');
          if (tParam || cParam || dParam) {
              window.autoLoadParams = { teacher: tParam, className: cParam, date: dParam };
          }
+         
+         document.getElementById("campusSelect").value = campus;
+         onCampusChange();
       } else {
          document.getElementById("mainTitleDisplay").textContent = "체크리스트";
       }
+    }
 
-      // 포털 호환용 #auth= 토큰 자동 수신 및 주소창 즉시 제거
+    window.onload = async function() {
+      const authLogo = document.getElementById("authLogoImg");
+      if (authLogo && CONFIG.LOGO_URL) authLogo.src = CONFIG.LOGO_URL;
+
       extractHashAuthToken();
-
       const existingToken = getAuthToken();
+
       if (!existingToken) {
-        showCommonAuthModal("");
+        showCommonAuthModal("", false);
         return;
       }
 
@@ -833,10 +844,10 @@
       showLoading(false);
 
       if (check.ok) {
-        proceedAfterCommonAuth();
+        bootstrapChecklistApp();
       } else {
-        clearAllAuthTokens();
-        showCommonAuthModal(check.message);
+        clearAuthToken();
+        showCommonAuthModal(check.message, false);
       }
     };
 
@@ -876,7 +887,6 @@
             document.getElementById("mainTitleDisplay").textContent = globalAcademyName + " - 체크리스트";
             
             const select = document.getElementById("teacherSelect");
-            // 🟢 선생님 모드: 노출 기준이 적용된 data.teachers 바인딩
             (data.teachers || []).forEach(t => { let opt = document.createElement("option"); opt.value = t; opt.textContent = t; select.appendChild(opt); });
             select.disabled = false;
 
@@ -902,21 +912,10 @@
       e.preventDefault();
       const campus = document.getElementById("campusSelect").value;
       if (!campus) { showCustomAlert("캠퍼스를 먼저 선택해 주세요."); return; }
-
-      const navigateToAdmin = function() {
-        isDirty = false;
-        window.location.href = CONFIG.ADMIN_PAGE_URL + "?campus=" + encodeURIComponent(campus);
-      };
-
+      
       let proceedToPrompt = function() {
-        // 이미 현재 세션에서 마스터 또는 해당 캠퍼스 관리자 토큰이 있으면 바로 이동 (Admin.html에서 백엔드 재검증)
-        if (sessionStorage.getItem(CONFIG.MASTER_TOKEN_KEY) || sessionStorage.getItem(CONFIG.ADMIN_TOKEN_PREFIX + campus)) {
-          navigateToAdmin();
-          return;
-        }
-
         showCustomPrompt("관리자 코드를 입력해 주세요.", function(code) {
-          const trimmed = String(code || "").trim();
+          const trimmed = (code || "").trim();
           if (!trimmed) {
             showCustomAlert("관리자 코드를 입력해 주세요.");
             return;
@@ -925,22 +924,17 @@
           google.script.run
             .withSuccessHandler(function(res) {
               showLoading(false);
-              if (res && res.valid && res.adminToken) {
-                if (res.role === "master") {
-                  sessionStorage.setItem(CONFIG.MASTER_TOKEN_KEY, res.adminToken);
-                  sessionStorage.setItem(CONFIG.ADMIN_ROLE_KEY, "master");
-                } else {
-                  sessionStorage.setItem(CONFIG.ADMIN_TOKEN_PREFIX + campus, res.adminToken);
-                  sessionStorage.setItem(CONFIG.ADMIN_ROLE_KEY, "admin");
-                }
-                navigateToAdmin();
+              if (res && res.adminToken) {
+                isDirty = false;
+                sessionStorage.setItem(CONFIG.ADMIN_TOKEN_KEY_PREFIX + campus, res.adminToken);
+                window.location.href = `${CONFIG.ADMIN_PAGE_PATH}?campus=${encodeURIComponent(campus)}`;
               } else {
                 showCustomAlert("관리자 코드가 일치하지 않습니다.");
               }
             })
             .withFailureHandler(function(err) {
               showLoading(false);
-              showCustomAlert(err.message.replace(/^Error:\s*/, '').trim() || "관리자 코드가 일치하지 않습니다.");
+              showCustomAlert(err.message.replace(/^Error:\s*/, '').trim());
             })
             .verifyAdminCode(trimmed);
         });
@@ -1720,7 +1714,7 @@
         const campus = document.getElementById("campusSelect").value;
         const token = getAuthToken();
         const hashPart = token ? `#auth=${encodeURIComponent(token)}` : "";
-        let url = `${CONFIG.TEACHER_PAGE_URL}?campus=${encodeURIComponent(campus)}&teacher=${encodeURIComponent(teacher)}&class=${encodeURIComponent(className)}&date=${encodeURIComponent(dateStr)}${hashPart}`;
+        let url = `index.html?campus=${encodeURIComponent(campus)}&teacher=${encodeURIComponent(teacher)}&class=${encodeURIComponent(className)}&date=${encodeURIComponent(dateStr)}${hashPart}`;
         window.open(url, '_blank');
     }
 
@@ -1924,9 +1918,8 @@
     });
 
     window.addEventListener('keydown', function(e) {
-      // 🔐 1차 인증 모달이 열려 있으면 다른 단축키 및 ESC 우회 차단
-      const authModal = document.getElementById('commonAuthModal');
-      if (authModal && authModal.style.display === 'flex') {
+      const commonAuthModal = document.getElementById('commonAuthModal');
+      if (commonAuthModal && commonAuthModal.style.display === 'flex') {
         if (e.key === 'Enter') {
           e.preventDefault();
           submitCommonAuth();
