@@ -66,6 +66,12 @@
       font-size: 16px; font-weight: 700; text-align: center; letter-spacing: 3px;
       outline: none; font-family: 'Pretendard', sans-serif; box-sizing: border-box; margin-bottom: 10px;
     }
+    .auth-input::placeholder {
+      letter-spacing: normal;
+      font-weight: 500;
+      color: rgba(51, 51, 51, 0.3);
+      opacity: 1;
+    }
     .auth-input:focus { border-color: #1366ce; box-shadow: 0 0 0 3px rgba(19, 102, 206, 0.18); }
     .auth-error-msg { min-height: 18px; font-size: 12.5px; color: #dc3545; font-weight: 600; margin-bottom: 14px; word-break: keep-all; }
     .auth-submit-btn {
@@ -391,8 +397,8 @@
     <div class="auth-box">
       <img id="authLogoImg" class="auth-logo" src="https://i.imgur.com/PQRrCSI.png" alt="로고">
       <h2 id="commonAuthTitle" class="auth-title">관리자 대시보드 로그인</h2>
-      <p id="commonAuthDesc" class="auth-desc">접속 암호를 입력해 주세요.</p>
-      <input type="password" id="commonAuthInput" class="auth-input" placeholder="접속 암호 입력" autocomplete="off">
+      <p id="commonAuthDesc" class="auth-desc">사용자 암호를 입력해 주세요.</p>
+      <input type="password" id="commonAuthInput" class="auth-input" placeholder="사용자 암호 입력" autocomplete="off">
       <div id="commonAuthError" class="auth-error-msg"></div>
       <button type="button" class="auth-submit-btn" onclick="submitCommonAuth()">접속하기</button>
     </div>
@@ -432,18 +438,19 @@
          </div>
          <div class="setting-desc">선생님 앱에서 관리자 모드로 진입할 때 사용하는 암호를 설정합니다.</div>
          <div class="setting-input">
-           <input type="text" id="settingAdminCode" style="width: 150px; padding: 6px 10px; border: 1px solid #ced4da; border-radius: 4px; text-align: center; font-weight:bold;" placeholder="코드 입력">
+           <input type="password" id="settingAdminCode" style="width: 150px; padding: 6px 10px; border: 1px solid #ced4da; border-radius: 4px; text-align: center; font-weight:bold; letter-spacing: 2px;" placeholder="코드 입력" autocomplete="off">
+           <button type="button" id="toggleAdminCodeBtn" class="pw-toggle-btn" onclick="toggleAdminCodeVisibility()">보기</button>
          </div>
       </div>
 
       <div class="setting-section common-pw-section">
          <div class="setting-header">
-           <div style="font-size:15px; font-weight:bold; color:#333;">🔐 전 캠퍼스 공통 접속 암호 (선생님용)</div>
+           <div style="font-size:15px; font-weight:bold; color:#333;">🔐 사용자(선생님용) 코드 설정</div>
            <button class="modal-btn btn-ok" style="padding: 4px 15px; font-size: 12px; height: 28px; border-radius: 50px; min-width: 60px; line-height: 1;" onclick="saveCommonPasswordSetting()">저장</button>
          </div>
-         <div class="setting-desc" style="margin-bottom: 10px;">전 캠퍼스 체크리스트·성적표 접속에 공통 사용되는 암호입니다.<br>(어느 캠퍼스에서 수정해도 모든 캠퍼스와 성적표에 일괄 적용됩니다.)</div>
+         <div class="setting-desc" style="margin-bottom: 10px;">수정시 모든 캠퍼스에 동일하게 적용 됩니다.</div>
          <div class="setting-input">
-           <input type="password" id="settingCommonPassword" style="width: 150px; padding: 6px 10px; border: 1px solid #ced4da; border-radius: 4px; text-align: center; font-weight:bold; letter-spacing: 2px;" placeholder="공통 암호 입력" autocomplete="off">
+           <input type="password" id="settingCommonPassword" style="width: 150px; padding: 6px 10px; border: 1px solid #ced4da; border-radius: 4px; text-align: center; font-weight:bold; letter-spacing: 2px;" placeholder="사용자 코드 입력" autocomplete="off">
            <button type="button" id="toggleCommonPwBtn" class="pw-toggle-btn" onclick="toggleCommonPasswordVisibility()">보기</button>
          </div>
          <div id="commonPasswordHistory" class="pw-history-meta">최근 변경 이력 확인 중...</div>
@@ -720,7 +727,7 @@
       } else {
         overlay.classList.remove("reauth-mode");
         titleEl.textContent = "관리자 대시보드 로그인";
-        descEl.innerHTML = "접속 암호를 입력해 주세요.";
+        descEl.innerHTML = "사용자 암호를 입력해 주세요.";
       }
 
       errEl.textContent = errorMsg || "";
@@ -877,6 +884,26 @@
         return `<span style="color:#dc3545; font-weight:bold;" title="${r.error || '실패'}">${r.label} ✖</span>`;
       });
       return `<div style="margin-top:12px; padding:10px; background:#f8f9fa; border:1px solid #dee2e6; border-radius:6px; font-size:13px; line-height:1.6;">${badges.join(" &nbsp;/&nbsp; ")}</div>`;
+    }
+
+    function toggleAdminCodeVisibility() {
+      const inputEl = document.getElementById("settingAdminCode");
+      const btnEl = document.getElementById("toggleAdminCodeBtn");
+      if (!inputEl || !btnEl) return;
+      if (inputEl.type === "password") {
+        inputEl.type = "text";
+        btnEl.textContent = "숨김";
+      } else {
+        inputEl.type = "password";
+        btnEl.textContent = "보기";
+      }
+    }
+
+    function resetAdminCodeMask() {
+      const inputEl = document.getElementById("settingAdminCode");
+      const btnEl = document.getElementById("toggleAdminCodeBtn");
+      if (inputEl) inputEl.type = "password";
+      if (btnEl) btnEl.textContent = "보기";
     }
 
     function toggleCommonPasswordVisibility() {
@@ -1708,6 +1735,7 @@
 
     function openSettingsModal() {
         if(checkLockdown()) return;
+        resetAdminCodeMask();
         resetCommonPasswordMask();
         document.getElementById('settingsModalOverlay').style.display = 'flex';
         showLoading(true, "환경설정을 불러오는 중입니다...");
@@ -1725,6 +1753,7 @@
     }
     
     function closeSettingsModal() {
+        resetAdminCodeMask();
         resetCommonPasswordMask();
         document.getElementById('settingsModalOverlay').style.display = 'none';
     }
@@ -1759,6 +1788,7 @@
             if (res && res.newAuthToken) {
                 setAuthToken(res.newAuthToken);
             }
+            resetAdminCodeMask();
             let syncHtml = (res && res.syncResults) ? formatSyncResultsHtml(res.syncResults) : "";
             showCustomAlert("관리자 코드가 안전하게 저장되었습니다." + syncHtml, null, '400px');
         }).withFailureHandler(function(err){
@@ -1769,12 +1799,12 @@
 
     function saveCommonPasswordSetting() {
         let pw = document.getElementById('settingCommonPassword').value.trim();
-        if(pw === "") { showCustomAlert("전 캠퍼스 공통 접속 암호를 입력해 주세요."); return; }
+        if(pw === "") { showCustomAlert("사용자(선생님용) 코드를 입력해 주세요."); return; }
 
         showCustomConfirm(
             "변경된 비밀번호는 <b>영통·동탄·영천 체크리스트와 성적표 전체</b>에 즉시 적용되며,<br>기존 접속자는 모두 재로그인이 필요합니다.<br><br>정말 변경하시겠습니까?",
             function() {
-                showLoading(true, "전 캠퍼스 및 성적표에 공통 암호를 일괄 동기화 중입니다...");
+                showLoading(true, "모든 캠퍼스 및 성적표에 사용자 코드를 일괄 동기화 중입니다...");
                 google.script.run.withSuccessHandler(function(res) {
                     showLoading(false);
                     if (res && res.newAuthToken) {
@@ -1785,10 +1815,10 @@
                     }
                     resetCommonPasswordMask();
                     let syncHtml = (res && res.syncResults) ? formatSyncResultsHtml(res.syncResults) : "";
-                    showCustomAlert("✔ <b>전 캠퍼스 공통 접속 암호 저장 완료</b><br>모든 서버 동기화 결과입니다." + syncHtml, null, '420px');
+                    showCustomAlert("✔ <b>사용자(선생님용) 코드 저장 완료</b><br>모든 서버 동기화 결과입니다." + syncHtml, null, '420px');
                 }).withFailureHandler(function(err) {
                     showLoading(false);
-                    showCustomAlert("· Error: 공통 암호 저장에 실패했습니다.<br>(" + err.message.replace(/^Error:\s*/, '').trim() + ")");
+                    showCustomAlert("· Error: 사용자 코드 저장에 실패했습니다.<br>(" + err.message.replace(/^Error:\s*/, '').trim() + ")");
                 }).saveCommonPassword({ commonPassword: pw });
             },
             null,
@@ -1812,6 +1842,7 @@
 
     function openTermManageModal() {
         if(checkLockdown()) return;
+        resetAdminCodeMask();
         resetCommonPasswordMask();
         document.getElementById('settingsModalOverlay').style.display = 'none'; 
         document.getElementById('termManageModalOverlay').style.display = 'flex';
