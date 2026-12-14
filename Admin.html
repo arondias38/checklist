@@ -81,7 +81,7 @@
       opacity: 1;
     }
     .auth-input:focus { border-color: #1366ce; box-shadow: 0 0 0 3px rgba(19, 102, 206, 0.18); }
-    .auth-error-msg { min-height: 18px; font-size: 12.5px; color: #dc3545; font-weight: 600; margin-bottom: 14px; word-break: keep-all; }
+    .auth-error-msg { min-height: 18px; font-size: 12.5px; color: #dc3545; font-weight: 600; margin-bottom: 14px; line-height: 1.45; white-space: pre-line; word-break: keep-all; }
     .auth-submit-btn {
       width: 100%; padding: 11px; border: none; border-radius: 50px;
       background-color: #1366ce; color: #ffffff; font-size: 14.5px; font-weight: 800;
@@ -734,6 +734,17 @@
       return "";
     }
 
+    function formatAuthErrorMsg(msg) {
+      return String(msg || "").replace(/([가-힣][.?!])[ \t]+(?=[가-힣(\[])/g, "$1\n");
+    }
+
+    function formatModalHtmlMsg(msg) {
+      return String(msg || "").split(/(<[^>]+>)/g).map(part => {
+        if (part.startsWith("<")) return part;
+        return part.replace(/([가-힣][.?!])[ \t]+(?=[가-힣(\[])/g, "$1<br>");
+      }).join("");
+    }
+
     function showCommonAuthModal(errorMsg = "", isReauth = false) {
       const overlay = document.getElementById("commonAuthModal");
       const titleEl = document.getElementById("commonAuthTitle");
@@ -744,14 +755,14 @@
       if (isReauth) {
         overlay.classList.add("reauth-mode");
         titleEl.textContent = "비밀번호 재인증 필요";
-        descEl.innerHTML = "접속 비밀번호가 변경되었거나 세션이 만료되었습니다.<br><b>새 비밀번호를 입력하면 현재 화면을 유지한 채</b> 계속 진행할 수 있습니다.";
+        descEl.innerHTML = "접속 비밀번호가 변경되었거나 세션이 만료되었습니다.<br><b>새 비밀번호를 입력하면 현재 화면을 유지한 채</b><br>계속 진행할 수 있습니다.";
       } else {
         overlay.classList.remove("reauth-mode");
         titleEl.textContent = "관리자 대시보드 로그인";
         descEl.innerHTML = "사용자 암호를 입력해 주세요.";
       }
 
-      errEl.textContent = errorMsg || "";
+      errEl.textContent = formatAuthErrorMsg(errorMsg);
       inputEl.value = "";
       overlay.style.display = "flex";
       setTimeout(() => inputEl.focus(), 100);
@@ -804,9 +815,9 @@
         const text = await response.text();
         const res = JSON.parse(text);
         if (res && res.success) return { ok: true };
-        return { ok: false, message: (res && res.error) ? res.error : "세션이 만료되었습니다. 다시 로그인해 주세요." };
+        return { ok: false, message: (res && res.error) ? res.error : "세션이 만료되었습니다.\n다시 로그인해 주세요." };
       } catch (e) {
-        return { ok: false, message: "인증 서버 연결에 실패했습니다. 다시 로그인해 주세요." };
+        return { ok: false, message: "인증 서버 연결에 실패했습니다.\n다시 로그인해 주세요." };
       }
     }
 
@@ -841,13 +852,13 @@
             bootstrapAdminApp();
           }
         } else {
-          errEl.textContent = res.error || "접속 암호가 일치하지 않습니다.";
+          errEl.textContent = formatAuthErrorMsg(res.error || "접속 암호가 일치하지 않습니다.");
           inputEl.value = "";
           inputEl.focus();
         }
       } catch (err) {
         showLoading(false);
-        errEl.textContent = "통신 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+        errEl.textContent = formatAuthErrorMsg("통신 오류가 발생했습니다.\n잠시 후 다시 시도해 주세요.");
       }
     }
 
@@ -893,7 +904,7 @@
       } else if (rawError.includes("Failed to fetch") || rawError.includes("NetworkError")) {
         return "인터넷 연결이 원활하지 않습니다.<br>Wi-Fi 등 <b>네트워크 상태를 확인</b>한 후 다시 시도해 주세요.";
       }
-      return `일시적인 통신 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.<br><span style="font-size:11px; color:#888;">(${rawError})</span>`;
+      return `일시적인 통신 오류가 발생했습니다.<br>잠시 후 다시 시도해 주세요.<br><span style="font-size:11px; color:#888;">(${rawError})</span>`;
     }
 
     function formatSyncResultsHtml(syncResults) {
@@ -990,7 +1001,7 @@
                 }
                 const authToken = getAuthToken();
                 if (!authToken) {
-                    handleAuthExpired("세션이 만료되었습니다. 다시 로그인해 주세요.");
+                    handleAuthExpired("세션이 만료되었습니다.\n다시 로그인해 주세요.");
                     return;
                 }
                 const adminToken = getAdminToken(campus);
@@ -1055,7 +1066,7 @@
 
     function showCustomConfirm(msg, onYes, onCancel, customWidth) {
       resetModalStates(); 
-      document.getElementById('modalMessage').innerHTML = msg; 
+      document.getElementById('modalMessage').innerHTML = formatModalHtmlMsg(msg); 
       document.querySelector('#customModalOverlay .modal-box').style.width = customWidth ? customWidth : '340px';
       
       document.getElementById('modalBtnYes').style.display = 'inline-block'; document.getElementById('modalBtnNo').style.display = 'inline-block'; document.getElementById('modalBtnOk').style.display = 'none';
@@ -1066,7 +1077,7 @@
 
     function showCustomAlert(msg, onOk, customWidth) {
       resetModalStates(); 
-      document.getElementById('modalMessage').innerHTML = msg; 
+      document.getElementById('modalMessage').innerHTML = formatModalHtmlMsg(msg); 
       document.querySelector('#customModalOverlay .modal-box').style.width = customWidth ? customWidth : '340px';
       
       document.getElementById('modalBtnYes').style.display = 'none'; document.getElementById('modalBtnNo').style.display = 'none'; document.getElementById('modalBtnOk').style.display = 'inline-block';
@@ -1076,7 +1087,7 @@
 
     function showCustomPrompt(msg, onConfirm, onCancel) {
       resetModalStates(); 
-      document.getElementById('modalMessage').innerHTML = msg; 
+      document.getElementById('modalMessage').innerHTML = formatModalHtmlMsg(msg); 
       document.querySelector('#customModalOverlay .modal-box').style.width = '340px';
       
       document.getElementById('promptModalInput').style.display = 'inline-block';
