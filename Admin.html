@@ -10,15 +10,14 @@
        ============================================================= -->
   <script>
     const CONFIG = {
-      // 1차 통합 인증 서버 (성적표 백엔드 exec 주소 — 포털과 동일)
-      AUTH_SERVER_URL: "https://script.google.com/macros/s/AKfycby6ahkOpuTudl1IDBNFefdcSy5H_Os3rvDpVsvPoJZfiB9XIx_qtHNlV8V8Vr1NPx4/exec",
+      // 1차 통합 인증 서버 (테스트 성적표 백엔드 exec 주소)
+      AUTH_SERVER_URL: "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
 
-      // ★ 캠퍼스 목록 (캠퍼스 추가·삭제·타 학원 이식 시 여기만 수정하면 드롭다운·연동 자동 반영)
-      //   - id는 백엔드 CONFIG.SYNC_TARGETS의 캠퍼스 키와 동일하게 맞추세요.
+      // ★ 테스트 캠퍼스 목록
       CAMPUSES: [
-        { id: "yeongtong", name: "SG영통청운학원",       url: "https://script.google.com/macros/s/AKfycbxuvxrHEHKtL33Wweh8AoNxFwrl_mmVogZN0l9gjB6GwV1nUGI5HnNLJOQ_Tt7rY7yi/exec" },
-        { id: "dongtan",   name: "SG동탄청운학원",       url: "https://script.google.com/macros/s/AKfycbzRcme0LEJ5O3PEqjekUkGSA-zBl_a1Kgb1aLR85A9DBIOA8G-u8uGWAMbx1ThLLw4ITQ/exec" },
-        { id: "yeongchun", name: "SG동탄청운학원-영천점", url: "https://script.google.com/macros/s/AKfycbxw9tIiVEb95yEtsCc7Zo1HkoYRAZHCi9KyUdhkXDABU_on2zK659EkjMdrlhIh_ZvC/exec" }
+        { id: "yeongtong", name: "SG영통청운학원",       url: "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec" },
+        { id: "dongtan",   name: "SG동탄청운학원",       url: "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec" },
+        { id: "yeongchun", name: "SG동탄청운학원-영천점", url: "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec" }
       ],
 
       // 세션 저장소 키 (포털/선생님 모드/성적표와 공통 규격 유지)
