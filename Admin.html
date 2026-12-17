@@ -11,14 +11,14 @@
   <script>
     const CONFIG = {
       // 1차 통합 인증 서버 (성적표 백엔드 exec 주소 — 포털과 동일)
-      AUTH_SERVER_URL: "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
+      AUTH_SERVER_URL: "https://script.google.com/macros/s/AKfycby6ahkOpuTudl1IDBNFefdcSy5H_Os3rvDpVsvPoJZfiB9XIx_qtHNlV8V8Vr1NPx4/exec",
 
       // ★ 캠퍼스 목록 (캠퍼스 추가·삭제·타 학원 이식 시 여기만 수정하면 드롭다운·연동 자동 반영)
       //   - id는 백엔드 CONFIG.SYNC_TARGETS의 캠퍼스 키와 동일하게 맞추세요.
       CAMPUSES: [
-        { id: "yeongtong", name: "SG영통청운학원",       url: "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec" },
-        { id: "dongtan",   name: "SG동탄청운학원",       url: "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec" },
-        { id: "yeongchun", name: "SG동탄청운학원-영천점", url: "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec" }
+        { id: "yeongtong", name: "SG영통청운학원",       url: "https://script.google.com/macros/s/AKfycbxuvxrHEHKtL33Wweh8AoNxFwrl_mmVogZN0l9gjB6GwV1nUGI5HnNLJOQ_Tt7rY7yi/exec" },
+        { id: "dongtan",   name: "SG동탄청운학원",       url: "https://script.google.com/macros/s/AKfycbzRcme0LEJ5O3PEqjekUkGSA-zBl_a1Kgb1aLR85A9DBIOA8G-u8uGWAMbx1ThLLw4ITQ/exec" },
+        { id: "yeongchun", name: "SG동탄청운학원-영천점", url: "https://script.google.com/macros/s/AKfycbxw9tIiVEb95yEtsCc7Zo1HkoYRAZHCi9KyUdhkXDABU_on2zK659EkjMdrlhIh_ZvC/exec" }
       ],
 
       // 세션 저장소 키 (포털/선생님 모드/성적표와 공통 규격 유지)
@@ -365,6 +365,96 @@
       height: 38px; width: 80px; min-width: 80px; flex-shrink: 0; white-space: nowrap; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
     }
     .term-del-btn.active { background-color: #6c757d; box-shadow: inset 0 3px 5px rgba(0,0,0,0.2); }
+
+    .header-bar-wrap { position: relative; margin-bottom: 15px; }
+    .header-bar-wrap > .header-bar { margin-bottom: 0; }
+    .bar-scroll-hint { display: none; }
+
+    /* 📱 모바일·태블릿 전용 (PC 버전 영향 없음) */
+    @media (hover: none) and (pointer: coarse) {
+      .header-bar-wrap > .header-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 14px;
+      }
+      .header-bar-wrap > .header-bar::-webkit-scrollbar { display: none; }
+      .header-bar-wrap > .header-bar > * {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .header-bar-wrap > .header-bar::after {
+        content: "";
+        flex: 0 0 12px;
+        height: 1px;
+      }
+      .header-bar-wrap > .header-bar label { white-space: nowrap; }
+
+      /* 페이드 영역은 터치를 통과시키고 실제 알약 버튼(.bar-scroll-pill)만 클릭 가능하게 분리 */
+      .bar-scroll-hint {
+        position: absolute;
+        top: 1px; bottom: 1px;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      .bar-scroll-hint-right {
+        right: 0;
+        width: 82px;
+        justify-content: flex-end;
+        padding-right: 8px;
+        border-radius: 0 8px 8px 0;
+        background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.92) 42%, #ffffff 100%);
+      }
+      .bar-scroll-hint-left {
+        left: 5px;
+        width: 48px;
+        justify-content: flex-start;
+        padding-left: 6px;
+        background: linear-gradient(270deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.92) 48%, #ffffff 100%);
+      }
+      .bar-scroll-hint.visible {
+        opacity: 1;
+      }
+      .bar-scroll-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 30px;
+        padding: 0 11px;
+        border: none;
+        border-radius: 50px;
+        background-color: #1366ce;
+        color: #ffffff;
+        font-family: 'Pretendard', sans-serif;
+        font-size: 12.5px;
+        font-weight: 800;
+        cursor: pointer;
+        pointer-events: none;
+        box-shadow: 0 2px 8px rgba(19, 102, 206, 0.32);
+        white-space: nowrap;
+        animation: scrollHintNudge 1.6s ease-in-out infinite;
+      }
+      .bar-scroll-hint.visible .bar-scroll-pill {
+        pointer-events: auto;
+      }
+      .bar-scroll-hint-left .bar-scroll-pill {
+        width: 30px;
+        padding: 0;
+        font-size: 16px;
+        background-color: #6c757d;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        animation: none;
+      }
+      @keyframes scrollHintNudge {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(3px); }
+      }
+    }
   </style>
 </head>
 <body>
@@ -620,40 +710,48 @@
   <div style="position: absolute; right: 25px; margin-top: 6px; font-size: 11px; color: #adb5bd; font-family: 'Pretendard', sans-serif; letter-spacing: 0.5px; z-index: 10;">v.26.07.21-01</div>
 
   <div class="app-body">
-    <div class="header-bar">
+    <div class="header-bar-wrap" id="headerBarWrap">
+      <div class="header-bar" id="headerBar">
 
-      <div class="select-group">
-        <label>캠퍼스</label>
-        <select id="campusSelect" onmousedown="this.dataset.prev = this.value;" onchange="handleCampusChange(this)" required>
-          <option value="" disabled selected hidden>캠퍼스 선택</option>
-        </select>
-      </div>
+        <div class="select-group">
+          <label>캠퍼스</label>
+          <select id="campusSelect" onmousedown="this.dataset.prev = this.value;" onchange="handleCampusChange(this)" required>
+            <option value="" disabled selected hidden>캠퍼스 선택</option>
+          </select>
+        </div>
 
-      <div class="select-group">
-        <label>날짜</label>
-        <div class="custom-date-wrapper" onclick="if(checkLockdown(event)) return false; let el=document.getElementById('dateInput'); el.dataset.prev = el.value; if(el.showPicker) el.showPicker();">
-          <div class="date-display" id="dateDisplayUI">날짜를 선택하세요</div>
-          <input type="date" id="dateInput" class="hidden-date-input" onchange="handleDateChangeAdmin(this)" required>
+        <div class="select-group">
+          <label>날짜</label>
+          <div class="custom-date-wrapper" onclick="if(checkLockdown(event)) return false; let el=document.getElementById('dateInput'); el.dataset.prev = el.value; if(el.showPicker) el.showPicker();">
+            <div class="date-display" id="dateDisplayUI">날짜를 선택하세요</div>
+            <input type="date" id="dateInput" class="hidden-date-input" onchange="handleDateChangeAdmin(this)" required>
+          </div>
         </div>
-      </div>
-      <div class="select-group">
-        <label>담임 선택</label>
-        <select id="teacherSelect" onmousedown="if(checkLockdown(event)) return false; this.dataset.prev = this.value;" onchange="handleTeacherChangeAdmin(this)" required disabled><option value="All">All (모든 선생님)</option></select>
-      </div>
-      <button class="btn-search" onclick="handleSearchClickAdmin(event)">명단 조회하기</button>
-      
-      <div id="globalCheckLabel" style="display:none; margin-left:auto; align-items:center; gap:8px;">
-         <label style="font-weight:bold; font-size:14px; color:#1a3978; cursor:pointer; display:flex; align-items:center;">
-           관리자 확인 일괄 적용 <input type="checkbox" style="margin-left:8px;" onchange="toggleAllLeadChecks(this.checked)">
-         </label>
-      </div>
-      
-      <button class="btn-save-admin" id="saveBtn" style="margin-left:15px;" onclick="saveAdminData()">
-        <div style="display:flex; align-items:center; justify-content:center; line-height: 1; margin-top: 9px;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>관리자 확인 저장
+        <div class="select-group">
+          <label>담임 선택</label>
+          <select id="teacherSelect" onmousedown="if(checkLockdown(event)) return false; this.dataset.prev = this.value;" onchange="handleTeacherChangeAdmin(this)" required disabled><option value="All">All (모든 선생님)</option></select>
         </div>
-        <div style="font-size: 9px; font-weight: normal; color: rgba(255,255,255,0.75); letter-spacing: 0.5px; line-height: 1; margin-top: 2px;">Ctrl + S</div>
-      </button>
+        <button class="btn-search" onclick="handleSearchClickAdmin(event)">명단 조회하기</button>
+        
+        <div id="globalCheckLabel" style="display:none; margin-left:auto; align-items:center; gap:8px;">
+           <label style="font-weight:bold; font-size:14px; color:#1a3978; cursor:pointer; display:flex; align-items:center;">
+             관리자 확인 일괄 적용 <input type="checkbox" style="margin-left:8px;" onchange="toggleAllLeadChecks(this.checked)">
+           </label>
+        </div>
+        
+        <button class="btn-save-admin" id="saveBtn" style="margin-left:15px;" onclick="saveAdminData()">
+          <div style="display:flex; align-items:center; justify-content:center; line-height: 1; margin-top: 9px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>관리자 확인 저장
+          </div>
+          <div style="font-size: 9px; font-weight: normal; color: rgba(255,255,255,0.75); letter-spacing: 0.5px; line-height: 1; margin-top: 2px;">Ctrl + S</div>
+        </button>
+      </div>
+      <div class="bar-scroll-hint bar-scroll-hint-left">
+        <button type="button" class="bar-scroll-pill" aria-label="왼쪽 항목 보기" onclick="scrollHeaderBarBy(-260)">‹</button>
+      </div>
+      <div class="bar-scroll-hint bar-scroll-hint-right">
+        <button type="button" class="bar-scroll-pill" aria-label="오른쪽 항목 더보기" onclick="scrollHeaderBarBy(260)">더보기 ›</button>
+      </div>
     </div>
 
     <div class="summary-banner" id="summaryBanner"></div>
@@ -1114,8 +1212,52 @@
       }
     }
 
+    function initMobileScrollHint(barEl, wrapEl) {
+      if (!barEl || !wrapEl) return;
+      const leftHint = wrapEl.querySelector(".bar-scroll-hint-left");
+      const rightHint = wrapEl.querySelector(".bar-scroll-hint-right");
+      const update = () => {
+        const maxScroll = barEl.scrollWidth - barEl.clientWidth;
+        const canLeft = maxScroll > 4 && barEl.scrollLeft > 4;
+        const canRight = maxScroll > 4 && (barEl.scrollLeft < maxScroll - 4);
+        if (leftHint) leftHint.classList.toggle("visible", canLeft);
+        if (rightHint) rightHint.classList.toggle("visible", canRight);
+      };
+      const scheduleUpdate = () => requestAnimationFrame(update);
+      barEl.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+      window.addEventListener("orientationchange", () => setTimeout(scheduleUpdate, 150));
+      if (window.ResizeObserver) {
+        new ResizeObserver(scheduleUpdate).observe(barEl);
+      }
+      if (window.MutationObserver) {
+        new MutationObserver(scheduleUpdate).observe(barEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleUpdate);
+      }
+      setTimeout(scheduleUpdate, 150);
+      scheduleUpdate();
+    }
+
+    function scrollHeaderBarBy(delta) {
+      const bar = document.getElementById("headerBar");
+      if (bar) bar.scrollBy({ left: delta, behavior: "smooth" });
+    }
+
+    function syncAdminTeacherSelectColor(sel) {
+      if (!sel) return;
+      const selectedOpt = sel.options[sel.selectedIndex];
+      if (selectedOpt && selectedOpt.dataset && selectedOpt.dataset.inactive === "true") {
+        sel.style.color = "#888888";
+      } else {
+        sel.style.color = "";
+      }
+    }
+
     window.onload = async function() {
       populateCampusOptions();
+      initMobileScrollHint(document.getElementById("headerBar"), document.getElementById("headerBarWrap"));
       if (CONFIG.FAVICON_URL) {
         const favEl = document.getElementById("faviconLink");
         if (favEl) favEl.href = CONFIG.FAVICON_URL;
@@ -1282,6 +1424,7 @@
         const teacherSelect = document.getElementById("teacherSelect");
         teacherSelect.innerHTML = '<option value="" disabled selected hidden>담임을 선택하세요</option>';
         if (teacherSelect.dataset.prev) teacherSelect.dataset.prev = ""; 
+        teacherSelect.style.color = "";
         teacherSelect.disabled = true;
 
         globalAcademyName = initialData.academyName; 
@@ -1297,10 +1440,33 @@
         document.getElementById("mainTitleDisplay").textContent = globalAcademyName + " - 체크리스트 관리자 대시보드";
         
         // 관리자 모드는 과거 기록 조회를 위해 전체 선생님 목록(allTeachers) 유지
-        const teacherList = Array.isArray(initialData.allTeachers) ? initialData.allTeachers : (initialData.teachers || []);
+        // 노출 학기 선생님(teachers)은 상단, 비노출(이전 학기/퇴사/미배정) 선생님은 하단에 회색 + " (이전)" 표기
+        const activeTeachers = Array.isArray(initialData.teachers) ? initialData.teachers : [];
+        const activeTeacherSet = new Set(activeTeachers);
+        const allTeacherList = Array.isArray(initialData.allTeachers) ? initialData.allTeachers : activeTeachers;
+        const currentTeachers = allTeacherList.filter(t => activeTeacherSet.has(t)).sort((a, b) => a.localeCompare(b, 'ko'));
+        const inactiveTeachers = allTeacherList.filter(t => !activeTeacherSet.has(t)).sort((a, b) => a.localeCompare(b, 'ko'));
+
         teacherSelect.innerHTML = '<option value="All">All (모든 선생님)</option>';
-        teacherList.forEach(t => { let opt = document.createElement("option"); opt.value = t; opt.textContent = t; teacherSelect.appendChild(opt); });
+        currentTeachers.forEach(t => {
+            let opt = document.createElement("option");
+            opt.value = t;
+            opt.textContent = t;
+            opt.style.color = "#000000";
+            teacherSelect.appendChild(opt);
+        });
+        inactiveTeachers.forEach(t => {
+            let opt = document.createElement("option");
+            opt.value = t;
+            opt.textContent = `${t} (이전)`;
+            opt.style.color = "#999999";
+            opt.dataset.inactive = "true";
+            teacherSelect.appendChild(opt);
+        });
+        teacherSelect.value = "All";
+        teacherSelect.dataset.prev = "All";
         teacherSelect.disabled = false;
+        syncAdminTeacherSelectColor(teacherSelect);
     }
 
     function handleTeacherLinkClick(e) {
@@ -1380,13 +1546,16 @@
         let attemptVal = el.value;
         let prevVal = el.dataset.prev || "All";
         if (isDirty) {
-            el.value = prevVal; 
+            el.value = prevVal;
+            syncAdminTeacherSelectColor(el);
             showCustomConfirm("저장되지 않은 확인 내역이 있습니다.<br>무시하고 담임을 변경하시겠습니까?", function() {
                 isDirty = false; el.value = attemptVal; el.dataset.prev = attemptVal;
+                syncAdminTeacherSelectColor(el);
                 onTeacherChangeAdminAutoTrigger(); 
             });
         } else {
             el.dataset.prev = attemptVal;
+            syncAdminTeacherSelectColor(el);
             onTeacherChangeAdminAutoTrigger();
         }
     }
