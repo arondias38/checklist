@@ -11,14 +11,14 @@
   <script>
     const CONFIG = {
       // 1차 통합 인증 서버 (성적표 백엔드 exec 주소 — 포털과 동일)
-      AUTH_SERVER_URL: "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
+      AUTH_SERVER_URL: "https://script.google.com/macros/s/AKfycby6ahkOpuTudl1IDBNFefdcSy5H_Os3rvDpVsvPoJZfiB9XIx_qtHNlV8V8Vr1NPx4/exec",
 
       // ★ 캠퍼스 목록 (캠퍼스 추가·삭제·타 학원 이식 시 여기만 수정하면 드롭다운·연동 자동 반영)
       //   - id는 백엔드 CONFIG.SYNC_TARGETS의 캠퍼스 키와 동일하게 맞추세요.
       CAMPUSES: [
-        { id: "yeongtong", name: "SG영통청운학원",       url: "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec" },
-        { id: "dongtan",   name: "SG동탄청운학원",       url: "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec" },
-        { id: "yeongchun", name: "SG동탄청운학원-영천점", url: "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec" }
+        { id: "yeongtong", name: "SG영통청운학원",       url: "https://script.google.com/macros/s/AKfycbxuvxrHEHKtL33Wweh8AoNxFwrl_mmVogZN0l9gjB6GwV1nUGI5HnNLJOQ_Tt7rY7yi/exec" },
+        { id: "dongtan",   name: "SG동탄청운학원",       url: "https://script.google.com/macros/s/AKfycbzRcme0LEJ5O3PEqjekUkGSA-zBl_a1Kgb1aLR85A9DBIOA8G-u8uGWAMbx1ThLLw4ITQ/exec" },
+        { id: "yeongchun", name: "SG동탄청운학원-영천점", url: "https://script.google.com/macros/s/AKfycbxw9tIiVEb95yEtsCc7Zo1HkoYRAZHCi9KyUdhkXDABU_on2zK659EkjMdrlhIh_ZvC/exec" }
       ],
 
       // 세션 저장소 키 (포털/관리자/성적표와 공통 규격 유지)
@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <style>
     @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
-    body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; margin: 0; padding: 0; background-color: #f4f6f9; color: #333; position: relative; }
+    body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; margin: 0; padding: 0; background-color: #f4f6f9; color: #333; position: relative; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     
     .spinner-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.7); z-index: 10020; justify-content: center; align-items: center; flex-direction: column; }
     .spinner { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #1366ce; border-radius: 50%; animation: spin 1s linear infinite; }
@@ -369,6 +369,10 @@
       100% { bottom: -100px; }            
     }
 
+    .header-bar-wrap { position: relative; margin-bottom: 15px; }
+    .header-bar-wrap > .header-bar { margin-bottom: 0; }
+    .bar-scroll-hint { display: none; }
+
     @media screen and (max-width: 1024px) {
       .main-container { flex-direction: column; height: auto; min-height: auto; }
       /* 🟢 flex 속성을 해제하고 명시적으로 width를 100%로 주어 너비 쪼그라듦 방지 */
@@ -377,6 +381,100 @@
       .table-fixed-wrapper { max-height: none; }
       /* 🟢 모바일 화면 크기에 맞게 점선 빈 박스의 높이를 아담하게 조율 */
       .empty-state { min-height: 150px !important; }
+    }
+
+    /* 📱 모바일·태블릿 전용 (PC 버전 영향 없음) */
+    @media (hover: none) and (pointer: coarse) {
+      .header-bar-wrap > .header-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 14px;
+      }
+      .header-bar-wrap > .header-bar::-webkit-scrollbar { display: none; }
+      .header-bar-wrap > .header-bar > * {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .header-bar-wrap > .header-bar::after {
+        content: "";
+        flex: 0 0 12px;
+        height: 1px;
+      }
+      .header-bar-wrap > .header-bar label { white-space: nowrap; }
+
+      /* 페이드 영역은 터치를 통과시키고 실제 알약 버튼(.bar-scroll-pill)만 클릭 가능하게 분리 */
+      .bar-scroll-hint {
+        position: absolute;
+        top: 1px; bottom: 1px;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      .bar-scroll-hint-right {
+        right: 0;
+        width: 82px;
+        justify-content: flex-end;
+        padding-right: 8px;
+        border-radius: 0 8px 8px 0;
+        background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.92) 42%, #ffffff 100%);
+      }
+      .bar-scroll-hint-left {
+        left: 5px;
+        width: 48px;
+        justify-content: flex-start;
+        padding-left: 6px;
+        background: linear-gradient(270deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.92) 48%, #ffffff 100%);
+      }
+      .bar-scroll-hint.visible {
+        opacity: 1;
+      }
+      .bar-scroll-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 30px;
+        padding: 0 11px;
+        border: none;
+        border-radius: 50px;
+        background-color: #1366ce;
+        color: #ffffff;
+        font-family: 'Pretendard', sans-serif;
+        font-size: 12.5px;
+        font-weight: 800;
+        cursor: pointer;
+        pointer-events: none;
+        box-shadow: 0 2px 8px rgba(19, 102, 206, 0.32);
+        white-space: nowrap;
+        animation: scrollHintNudge 1.6s ease-in-out infinite;
+      }
+      .bar-scroll-hint.visible .bar-scroll-pill {
+        pointer-events: auto;
+      }
+      .bar-scroll-hint-left .bar-scroll-pill {
+        width: 30px;
+        padding: 0;
+        font-size: 16px;
+        background-color: #6c757d;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        animation: none;
+      }
+      @keyframes scrollHintNudge {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(3px); }
+      }
+
+      /* 상단 반 정보 배너 수업시간 숫자 끊김 방지 */
+      .db-value { word-break: keep-all; }
+
+      /* 하단 학부모 발송용 복사 영역 폰트 조화 (상단 테이블 13.5px와 균형 맞춤) */
+      .right-panel .copy-panel-title { font-size: 15px; }
+      .right-panel .card { font-size: 13.5px; line-height: 1.45; }
+      .right-panel .card-header { font-size: 14.5px; }
     }
   </style>
 </head>
@@ -459,30 +557,38 @@
   <div style="position: absolute; right: 25px; margin-top: 6px; font-size: 11px; color: #adb5bd; font-family: 'Pretendard', sans-serif; letter-spacing: 0.5px; z-index: 10;">v.26.07.21-01</div>
 
   <div class="app-body">
-    <div class="header-bar">
-      <div class="select-group">
-        <label>캠퍼스</label>
-        <select id="campusSelect" onmousedown="this.dataset.prev = this.value;" onchange="handleCampusChange(this)" required>
-          <option value="" disabled selected hidden>캠퍼스 선택</option>
-        </select>
-      </div>
-
-      <div class="select-group">
-        <label>담임명</label>
-        <select id="teacherSelect" onmousedown="if(checkLockdown(event)) return false; this.dataset.prev = this.value;" onchange="handleTeacherChange(this)" required disabled><option value="" disabled selected hidden>담임을 선택하세요</option></select>
-      </div>
-      <div class="select-group">
-        <label>반명</label>
-        <select id="classSelect" onmousedown="if(checkLockdown(event)) return false; this.dataset.prev = this.value;" onchange="handleClassChange(this)" required disabled><option value="" disabled selected hidden>반명을 선택하세요</option></select>
-      </div>
-      <div class="select-group">
-        <label>날짜</label>
-        <div class="custom-date-wrapper" onclick="if(checkLockdown(event)) return false;">
-          <div class="date-display" id="dateDisplayUI">날짜를 선택하세요</div>
-          <input type="date" id="dateInput" class="hidden-date-input" onclick="this.dataset.prev = this.value;" onchange="handleDateChange(this)" disabled required>
+    <div class="header-bar-wrap" id="headerBarWrap">
+      <div class="header-bar" id="headerBar">
+        <div class="select-group">
+          <label>캠퍼스</label>
+          <select id="campusSelect" onmousedown="this.dataset.prev = this.value;" onchange="handleCampusChange(this)" required>
+            <option value="" disabled selected hidden>캠퍼스 선택</option>
+          </select>
         </div>
+
+        <div class="select-group">
+          <label>담임명</label>
+          <select id="teacherSelect" onmousedown="if(checkLockdown(event)) return false; this.dataset.prev = this.value;" onchange="handleTeacherChange(this)" required disabled><option value="" disabled selected hidden>담임을 선택하세요</option></select>
+        </div>
+        <div class="select-group">
+          <label>반명</label>
+          <select id="classSelect" onmousedown="if(checkLockdown(event)) return false; this.dataset.prev = this.value;" onchange="handleClassChange(this)" required disabled><option value="" disabled selected hidden>반명을 선택하세요</option></select>
+        </div>
+        <div class="select-group">
+          <label>날짜</label>
+          <div class="custom-date-wrapper" onclick="if(checkLockdown(event)) return false;">
+            <div class="date-display" id="dateDisplayUI">날짜를 선택하세요</div>
+            <input type="date" id="dateInput" class="hidden-date-input" onclick="this.dataset.prev = this.value;" onchange="handleDateChange(this)" disabled required>
+          </div>
+        </div>
+        <button class="btn-search" onclick="if(checkLockdown(event)) return false; handleSearchClick(event);">명단 조회하기</button>
       </div>
-      <button class="btn-search" onclick="if(checkLockdown(event)) return false; handleSearchClick(event);">명단 조회하기</button>
+      <div class="bar-scroll-hint bar-scroll-hint-left">
+        <button type="button" class="bar-scroll-pill" aria-label="왼쪽 항목 보기" onclick="scrollHeaderBarBy(-260)">‹</button>
+      </div>
+      <div class="bar-scroll-hint bar-scroll-hint-right">
+        <button type="button" class="bar-scroll-pill" aria-label="오른쪽 항목 더보기" onclick="scrollHeaderBarBy(260)">더보기 ›</button>
+      </div>
     </div>
 
     <div class="main-container">
@@ -865,8 +971,42 @@
       }
     }
 
+    function initMobileScrollHint(barEl, wrapEl) {
+      if (!barEl || !wrapEl) return;
+      const leftHint = wrapEl.querySelector(".bar-scroll-hint-left");
+      const rightHint = wrapEl.querySelector(".bar-scroll-hint-right");
+      const update = () => {
+        const maxScroll = barEl.scrollWidth - barEl.clientWidth;
+        const canLeft = maxScroll > 4 && barEl.scrollLeft > 4;
+        const canRight = maxScroll > 4 && (barEl.scrollLeft < maxScroll - 4);
+        if (leftHint) leftHint.classList.toggle("visible", canLeft);
+        if (rightHint) rightHint.classList.toggle("visible", canRight);
+      };
+      const scheduleUpdate = () => requestAnimationFrame(update);
+      barEl.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", scheduleUpdate);
+      window.addEventListener("orientationchange", () => setTimeout(scheduleUpdate, 150));
+      if (window.ResizeObserver) {
+        new ResizeObserver(scheduleUpdate).observe(barEl);
+      }
+      if (window.MutationObserver) {
+        new MutationObserver(scheduleUpdate).observe(barEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleUpdate);
+      }
+      setTimeout(scheduleUpdate, 150);
+      scheduleUpdate();
+    }
+
+    function scrollHeaderBarBy(delta) {
+      const bar = document.getElementById("headerBar");
+      if (bar) bar.scrollBy({ left: delta, behavior: "smooth" });
+    }
+
     window.onload = async function() {
       populateCampusOptions();
+      initMobileScrollHint(document.getElementById("headerBar"), document.getElementById("headerBarWrap"));
       if (CONFIG.FAVICON_URL) {
         const favEl = document.getElementById("faviconLink");
         if (favEl) favEl.href = CONFIG.FAVICON_URL;
