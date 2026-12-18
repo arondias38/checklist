@@ -10,22 +10,29 @@
        ============================================================= -->
   <script>
     const CONFIG = {
-      // 1차 통합 인증 서버 (테스트 성적표 백엔드 exec 주소)
-      AUTH_SERVER_URL: "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
-
-      // ★ 테스트 캠퍼스 목록
-      CAMPUSES: [
-        { id: "yeongtong", name: "SG영통청운학원",       url: "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec" },
-        { id: "dongtan",   name: "SG동탄청운학원",       url: "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec" },
-        { id: "yeongchun", name: "SG동탄청운학원-영천점", url: "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec" }
+      "AUTH_SERVER_URL": "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
+      "CAMPUSES": [
+        {
+          "id": "yeongtong",
+          "name": "JW학원-영통",
+          "url": "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec"
+        },
+        {
+          "id": "dongtan",
+          "name": "JW학원-동탄",
+          "url": "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec"
+        },
+        {
+          "id": "yeongchun",
+          "name": "JW학원-영천",
+          "url": "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec"
+        }
       ],
-
-      // 세션 저장소 키 (포털/선생님 모드/성적표와 공통 규격 유지)
-      SESSION_TOKEN_KEY: "sg_common_auth_token",
-      ADMIN_TOKEN_KEY_PREFIX: "sg_admin_token_",
-      TEACHER_PAGE_PATH: "index.html",
-      LOGO_URL: "https://i.imgur.com/PQRrCSI.png",
-      FAVICON_URL: "https://i.imgur.com/3BjtJBH.png?v=2"
+      "SESSION_TOKEN_KEY": "sg_common_auth_token",
+      "ADMIN_TOKEN_KEY_PREFIX": "sg_admin_token_",
+      "TEACHER_PAGE_PATH": "index.html",
+      "LOGO_URL": "https://i.imgur.com/PQRrCSI.png",
+      "FAVICON_URL": "https://i.imgur.com/3BjtJBH.png?v=2"
     };
   </script>
 
@@ -454,6 +461,7 @@
         0%, 100% { transform: translateX(0); }
         50% { transform: translateX(-3px); }
       }
+    }
   </style>
 </head>
 <body>
@@ -654,7 +662,8 @@
          <div style="font-size:15px; font-weight:bold; color:#1366ce; margin-bottom:8px;">엑셀 파일을 이곳에 끌어다 놓거나 클릭하세요.</div>
          <div style="font-size:13px; color:#888; line-height: 1.4;">
             ※ ACA2000 다운로드 원본 파일 그대로 업로드 가능<br>
-            (시스템이 자동으로 열 위치를 탐색하여 정렬합니다)<br><br>
+            (시스템이 자동으로 열 위치를 탐색하여 정렬합니다)<br>
+            <br>
             - 기본 목록: 반명, 학생명, 학교명, 학년, 담임, 강의실
          </div>
          <input type="file" id="fileInput" accept=".xlsx, .xls" style="display:none;">
