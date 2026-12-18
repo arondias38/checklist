@@ -10,22 +10,136 @@
        ============================================================= -->
   <script>
     const CONFIG = {
-      // 1차 통합 인증 서버 (테스트 성적표 백엔드 exec 주소)
-      AUTH_SERVER_URL: "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
-
-      // ★ 테스트 캠퍼스 목록
-      CAMPUSES: [
-        { id: "yeongtong", name: "SG영통청운학원",       url: "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec" },
-        { id: "dongtan",   name: "SG동탄청운학원",       url: "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec" },
-        { id: "yeongchun", name: "SG동탄청운학원-영천점", url: "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec" }
+      "AUTH_SERVER_URL": "https://script.google.com/macros/s/AKfycbyj4PVKoJp-KAyeaJgFlCS6nPP8r5re4luImoOmupUza1xEh3pTztXiY7iyLia9s-OH4g/exec",
+      "CAMPUSES": [
+        {
+          "id": "yeongtong",
+          "name": "JW학원-영통",
+          "url": "https://script.google.com/macros/s/AKfycbwV5hXkSNGT2_jkCrQakQieov2OswU9x-zCBSkquarMujUqoKXdSZO_ih0OyQxftodu/exec"
+        },
+        {
+          "id": "dongtan",
+          "name": "JW학원-동탄",
+          "url": "https://script.google.com/macros/s/AKfycbwMtIkLaAF85AYQgpWXsVmwftBnPKy0tOV65X8zKajto0srs4MM6pA4oRcczZHDqRcXNg/exec"
+        },
+        {
+          "id": "yeongchun",
+          "name": "JW학원-영천",
+          "url": "https://script.google.com/macros/s/AKfycbw6lnnvzOvUykYBM32FvNb66m98e0frXWuQPV0bn-GVAfvVcMNR0ne5g04qu-W763_u/exec"
+        }
       ],
-
-      // 세션 저장소 키 (포털/관리자/성적표와 공통 규격 유지)
-      SESSION_TOKEN_KEY: "sg_common_auth_token",
-      ADMIN_TOKEN_KEY_PREFIX: "sg_admin_token_",
-      ADMIN_PAGE_PATH: "Admin.html",
-      LOGO_URL: "https://i.imgur.com/PQRrCSI.png",
-      FAVICON_URL: "https://i.imgur.com/tFbBVcO.png?v=2"
+      "SESSION_TOKEN_KEY": "sg_common_auth_token",
+      "ADMIN_TOKEN_KEY_PREFIX": "sg_admin_token_",
+      "ADMIN_PAGE_PATH": "Admin.html",
+      "LOGO_URL": "https://i.imgur.com/PQRrCSI.png",
+      "FAVICON_URL": "https://i.imgur.com/tFbBVcO.png?v=2",
+      "ENABLE_DAY_CHECK": true,
+      "ENABLE_EASTER_EGG": true,
+      "SCHEDULE_RULES": [
+        {
+          "pattern": "TS1",
+          "matchType": "contains",
+          "days": [
+            2,
+            4,
+            6
+          ],
+          "time": "화목 17:50~19:50 /\n토 10:00~12:00",
+          "sortWeight": 3
+        },
+        {
+          "pattern": "TS2",
+          "matchType": "contains",
+          "days": [
+            2,
+            4,
+            6
+          ],
+          "time": "화목 20:00~22:00 /\n토 12:10~14:10",
+          "sortWeight": 3
+        },
+        {
+          "pattern": "T0",
+          "matchType": "contains",
+          "days": [
+            2,
+            4
+          ],
+          "time": "화목 15:40~17:40",
+          "sortWeight": 2
+        },
+        {
+          "pattern": "T1",
+          "matchType": "contains",
+          "days": [
+            2,
+            4
+          ],
+          "time": "화목 17:50~19:50",
+          "sortWeight": 2
+        },
+        {
+          "pattern": "T2",
+          "matchType": "contains",
+          "days": [
+            2,
+            4
+          ],
+          "time": "화목 20:00~22:00",
+          "sortWeight": 2
+        },
+        {
+          "pattern": "M0",
+          "matchType": "contains",
+          "days": [
+            1,
+            3,
+            5
+          ],
+          "time": "월수금 15:40~17:40",
+          "sortWeight": 1
+        },
+        {
+          "pattern": "M1",
+          "matchType": "contains",
+          "days": [
+            1,
+            3,
+            5
+          ],
+          "time": "월수금 17:50~19:50",
+          "sortWeight": 1
+        },
+        {
+          "pattern": "M2",
+          "matchType": "contains",
+          "days": [
+            1,
+            3,
+            5
+          ],
+          "time": "월수금 20:00~22:00",
+          "sortWeight": 1
+        },
+        {
+          "pattern": "S1",
+          "matchType": "contains",
+          "days": [
+            6
+          ],
+          "time": "토 10:00~12:00",
+          "sortWeight": 4
+        },
+        {
+          "pattern": "S2",
+          "matchType": "contains",
+          "days": [
+            6
+          ],
+          "time": "토 12:10~14:10",
+          "sortWeight": 4
+        }
+      ]
     };
   </script>
 
@@ -1340,14 +1454,38 @@
       }
     }
 
+    function matchScheduleRule_(className) {
+      const name = String(className || "");
+      const rules = Array.isArray(CONFIG.SCHEDULE_RULES) ? CONFIG.SCHEDULE_RULES : [];
+      for (let i = 0; i < rules.length; i++) {
+        const r = rules[i];
+        if (!r || !r.pattern) continue;
+        try {
+          if (r.matchType === "regex") {
+            if (new RegExp(r.pattern).test(name)) return r;
+          } else {
+            if (name.indexOf(r.pattern) !== -1) return r;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
     function onSearchClick() {
       const teacher = document.getElementById("teacherSelect").value; const className = document.getElementById("classSelect").value; const dateVal = document.getElementById("dateInput").value;
       if (!teacher || !className || !dateVal) { showCustomAlert("담임명, 반명, 날짜를 모두 선택해 주세요."); return; }
       
-      const dayNum = new Date(dateVal).getDay(); 
-      const isM = /(M)([012])/.test(className); const isTS = /(TS)(1|2)/.test(className); const isT = /(?<!S)(T)([012])/.test(className); const isS = /(?<!T)(S)(1|2)/.test(className);
+      const dParts = dateVal.split('-');
+      const dayNum = (dParts.length === 3)
+        ? new Date(parseInt(dParts[0], 10), parseInt(dParts[1], 10) - 1, parseInt(dParts[2], 10)).getDay()
+        : new Date(dateVal).getDay();
       let dayValid = true;
-      if (isM && ![1, 3, 5].includes(dayNum)) dayValid = false; if (isTS && ![2, 4, 6].includes(dayNum)) dayValid = false; if (isT && ![2, 4].includes(dayNum)) dayValid = false; if (isS && ![6].includes(dayNum)) dayValid = false;
+      if (CONFIG.ENABLE_DAY_CHECK !== false) {
+        const matchedRule = matchScheduleRule_(className);
+        if (matchedRule && Array.isArray(matchedRule.days) && matchedRule.days.length > 0) {
+          if (!matchedRule.days.includes(dayNum)) dayValid = false;
+        }
+      }
       
       if (!dayValid) { 
         showCustomConfirm("선택하신 반의 수업 요일이 아닙니다.<br>입력하신 날짜로 계속 진행할까요?", 
@@ -2193,6 +2331,7 @@
     }
 
     function triggerEasterEgg() {
+      if (CONFIG.ENABLE_EASTER_EGG === false) return;
       eggClicks++;
       if (eggClicks === 1) { eggTimer = setTimeout(() => { eggClicks = 0; }, 5000); }
       if (eggClicks === 5) {
